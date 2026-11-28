@@ -1,0 +1,22 @@
+# Os projetos gratuitos do Supabase entram em pausa ao fim de 7 dias sem pedidos.
+# Esta tarefa lê a lista de casais a cada 3 dias para o projeto continuar ativo até ao jantar.
+name: Manter o Supabase ativo
+
+on:
+  schedule:
+    - cron: "17 9 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler a lista de casais
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            "https://dpiwbxalxpixdqsojohs.supabase.co/rest/v1/casais?select=id&limit=1" \
+            -H "apikey: sb_publishable_wZktXFqSUgQuQE3qW1R75w_RD5xWTms" > /dev/null
+          echo "Supabase respondeu."

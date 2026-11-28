@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jantar à Volta do Mundo</title>
+<meta name="description" content="Edição de Natal: cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Jantar à Volta do Mundo · Edição de Natal">
+<meta property="og:description" content="Cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país.">
+<meta property="og:image" content="https://nmaio4.github.io/jantar-volta-ao-mundo/og.png">
+<meta property="og:url" content="https://nmaio4.github.io/jantar-volta-ao-mundo/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16402f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239b1d2a'/%3E%3Cpath d='M32 13v38M15.5 22.5l33 19M15.5 41.5l33-19' stroke='%23fff1e2' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Pinyon+Script&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: correio de Natal. Cabeçalho de carta com faixa de correio aéreo, selo de lacre (contagem) e etiqueta de presente (nota das porções);
+   a ementa é uma folha de três selos por casal (entrada, prato principal, sobremesa) com o país que o casal sorteou, carimbada com o dia do jantar.
+   Alinhado à esquerda. Neve suave atrás de tudo. */
+:root{
+  /* Dia de neve (claro) */
+  --bg:#dfe8e3;
+  --surface:#f6f9f7;
+  --text:#11271f;
+  --muted:#4a5f57;
+  --rule:#bfcfc7;
+  --field-border:#74887f;
+  --title:#16402f;
+  --pine:#1c5a42;
+  --gold:#7f5c12;
+  --primary:#a3202d;
+  --on-primary:#ffffff;
+  --stripe-a:#a3202d;
+  --stripe-b:#1c5a42;
+  --shadow:rgba(17,39,31,.22);
+  --warn-bg:#f8ecc8;
+  --warn-text:#5a4000;
+  --focus:#1f6feb;
+  --snow:#ffffff;
+  /* Objetos de papel: iguais nos dois temas */
+  --stamp-paper:#fbf7ee;
+  --stamp-text:#1b2621;
+  --stamp-muted:#555b52;
+  --stamp-entrada:#1c6448;
+  --stamp-principal:#a3202d;
+  --stamp-sobremesa:#7a5810;
+  --postmark:#283646;
+  --seal:#9b1d2a;
+  --seal-hi:#c8434f;
+  --seal-deep:#5f0f18;
+  --on-seal:#fff1e2;
+  /* Tipografia */
+  --f-display:"Gloock",Georgia,"Times New Roman",serif;
+  --f-script:"Pinyon Script","Snell Roundhand","Brush Script MT",cursive;
+  --f-body:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    /* Noite de Natal (escuro) */
+    --bg:#0a1a15;
+    --surface:#11261f;
+    --text:#edf2ea;
+    --muted:#a2b5ab;
+    --rule:#264238;
+    --field-border:#5f8172;
+    --title:#f4ecda;
+    --pine:#86d3ae;
+    --gold:#e6c46c;
+    --primary:#ff8a93;
+    --on-primary:#2b070c;
+    --stripe-a:#d8495a;
+    --stripe-b:#3f9a72;
+    --shadow:rgba(0,0,0,.5);
+    --warn-bg:#3a2f12;
+    --warn-text:#ffdd8f;
+    --focus:#8fb2ff;
+    --stamp-paper:#efe7d4;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);font-size:16px;line-height:1.5}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page{
+  position:relative;z-index:1;
+  max-width:1040px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-top:calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom:calc(36px + env(safe-area-inset-bottom, 0px));
+  overflow-x:clip;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+p{margin:0}
+[hidden]{display:none!important}
+
+/* Faixa de correio aéreo */
+.airmail{
+  height:8px;border-radius:2px;
+  background:repeating-linear-gradient(-45deg,var(--stripe-a) 0 14px,transparent 14px 22px,var(--stripe-b) 22px 36px,transparent 36px 44px);
+}
+
+/* Cabeçalho */
+.cover{display:grid;gap:30px;padding-bottom:30px;border-bottom:1px solid var(--rule)}
+.cover-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 32px;align-items:start}
+.cover-text{min-width:0;display:grid;gap:4px}
+.kicker{font-family:var(--f-script);font-size:clamp(34px,5vw,48px);line-height:1.1;color:var(--gold)}
+.title{
+  font-family:var(--f-display);font-weight:400;
+  font-size:clamp(46px,8.4vw,100px);line-height:.96;letter-spacing:-.015em;
+  color:var(--title);margin:0;text-wrap:balance;
+}
+.when{margin-top:18px;font-size:17px;font-weight:600}
+.lede{max-width:54ch;color:var(--muted);font-size:17px}
+
+/* Etiqueta de presente com a nota das porções */
+.tag-wrap{margin-top:22px;max-width:620px;filter:drop-shadow(0 6px 10px var(--shadow))}
+.tag{
+  position:relative;background:var(--stamp-paper);color:var(--stamp-text);
+  padding:15px 20px 16px 46px;
+  clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 50%);
+}
+.tag::before{
+  content:"";position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;
+  background:var(--bg);box-shadow:inset 0 0 0 2px var(--stamp-principal);
+}
+.tag::after{content:"";position:absolute;inset:5px 6px 5px 30px;border:1px dashed color-mix(in srgb,var(--stamp-principal) 45%,transparent);pointer-events:none}
+.tag-title{font-weight:700;font-size:16.5px;color:var(--stamp-principal)}
+.tag-text{font-size:15.5px;margin-top:3px;max-width:60ch}
+
+/* Selo de lacre com a contagem */
+.seal{
+  position:relative;width:128px;aspect-ratio:1;flex:none;
+  display:grid;place-content:center;text-align:center;color:var(--on-seal);
+  background:radial-gradient(circle at 34% 28%,var(--seal-hi),var(--seal) 50%,var(--seal-deep) 100%);
+  border-radius:47% 53% 44% 56% / 55% 45% 55% 45%;
+  box-shadow:0 10px 18px var(--shadow), inset 0 0 0 5px color-mix(in srgb,var(--seal-deep) 55%,transparent);
+  transform:rotate(-8deg);margin-top:52px;
+}
+.seal::before{content:"";position:absolute;inset:15px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--on-seal) 40%,transparent)}
+.seal span{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;line-height:1.15}
+.seal b{display:block;font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+
+/* Secções e botões */
+.section{padding-block:32px 4px}
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px}
+.section-title{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,38px);line-height:1.05;margin:0;text-wrap:balance}
+.meta{font-size:15px;color:var(--muted);margin-top:6px;max-width:60ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{
+  font:600 15px/1.1 var(--f-body);padding:12px 17px;border-radius:9px;
+  border:1.5px solid var(--pine);background:transparent;color:var(--pine);
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+}
+.btn:hover{background:color-mix(in srgb,var(--pine) 12%,transparent)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:color-mix(in srgb,var(--primary) 86%,var(--text))}
+.btn-quiet{border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Ementa: uma folha de três selos por casal */
+.ink-entrada{--ink:var(--stamp-entrada)}
+.ink-principal{--ink:var(--stamp-principal)}
+.ink-sobremesa{--ink:var(--stamp-sobremesa)}
+.sheets{display:grid;gap:42px;padding-block:24px 6px}
+.sheet{display:grid;gap:14px;min-width:0}
+.sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.sheet-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-width:0}
+.sheet-name{font-family:var(--f-display);font-weight:400;font-size:clamp(25px,2.9vw,31px);line-height:1.1;margin:0;overflow-wrap:anywhere}
+.sheet-sub{color:var(--muted);font-size:16px}
+.sheet-stamps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:4px 4px 8px}
+.confirm{display:grid;gap:10px;background:var(--surface);border:1.5px solid var(--primary);border-radius:12px;padding:14px 16px;max-width:620px}
+.confirm-text{font-size:16px}
+.confirm-text strong{font-weight:700}
+
+/* Selo picotado: os furos são um padrão radial na margem; a face cobre o centro */
+.stamp{
+  --hole:5px;--step:15px;
+  position:relative;padding:10px;min-width:0;
+  background:
+    radial-gradient(circle,transparent var(--hole),var(--stamp-paper) calc(var(--hole) + .6px))
+    calc(var(--step) / -2) calc(var(--step) / -2) / var(--step) var(--step) round;
+  filter:drop-shadow(0 8px 12px var(--shadow));
+  transform:rotate(var(--rot,0deg));
+}
+.stamp-face{
+  height:100%;background:var(--stamp-paper);color:var(--stamp-text);
+  border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-7px;
+  padding:16px 17px 15px;display:grid;gap:8px;align-content:start;min-width:0;
+}
+.stamp-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);font-weight:700}
+.stamp-course{display:inline-flex;align-items:center;gap:7px;font-size:14.5px}
+.stamp-course svg{width:18px;height:18px;flex:none}
+.stamp-code{font-size:12.5px;letter-spacing:.12em}
+.stamp-cuisine{
+  font-family:var(--f-display);font-weight:400;font-size:clamp(28px,2.9vw,36px);line-height:1.04;
+  color:var(--ink);overflow-wrap:break-word;text-wrap:balance;
+  border-bottom:1px dashed color-mix(in srgb,var(--ink) 50%,transparent);padding-bottom:9px;
+}
+.stamp-ideas{font-size:14.5px;color:var(--stamp-muted);line-height:1.45}
+.postmark{
+  position:absolute;width:176px;top:-16px;right:-6px;z-index:2;
+  color:var(--postmark);opacity:.58;mix-blend-mode:multiply;
+  transform:rotate(-10deg);pointer-events:none;
+}
+.postmark text{fill:currentColor;font-family:var(--f-body)}
+.postmark .pm-arc{font-size:8.6px;font-weight:700;letter-spacing:1.1px}
+.postmark .pm-day{font-size:13px;font-weight:700;letter-spacing:.5px}
+.postmark .pm-year{font-size:10px;font-weight:600;letter-spacing:.5px}
+
+/* Folha à espera de sorteio */
+.sheet.is-pending .stamp{opacity:.62}
+.sheet.is-pending .stamp-face{border-style:dashed}
+
+/* Revelação */
+.stamp.is-waiting{opacity:.55}
+.stamp.is-waiting .stamp-face{border-style:dashed}
+.stamp.is-waiting .stamp-ideas,.stamp.is-spinning .stamp-ideas{visibility:hidden}
+.stamp.is-spinning .stamp-cuisine{opacity:.5}
+.stamp.is-landed{animation:assentar .42s cubic-bezier(.2,1.4,.4,1) both}
+.sheet.is-revealing .postmark{opacity:0}
+.sheet.is-revealing.is-cancelled .postmark{opacity:.58;animation:carimbar .45s ease-out both}
+@keyframes assentar{
+  0%{transform:rotate(var(--rot,0deg)) scale(1.3);opacity:0}
+  55%{opacity:1}
+  100%{transform:rotate(var(--rot,0deg)) scale(1);opacity:1}
+}
+@keyframes carimbar{
+  0%{opacity:0;transform:rotate(-10deg) scale(1.6)}
+  60%{opacity:.75}
+  100%{opacity:.58;transform:rotate(-10deg) scale(1)}
+}
+
+/* Estados */
+.banner{background:var(--warn-bg);color:var(--warn-text);border-radius:10px;padding:12px 14px;font-size:15px;max-width:640px}
+.loading{display:grid;gap:12px;padding-block:24px;color:var(--muted)}
+.status{font-size:15px;color:var(--muted)}
+.status:empty{display:none}
+.status.is-error{color:var(--primary);font-weight:600}
+.copy-fallback{width:100%;min-height:220px;margin-top:12px;font:14px/1.5 var(--f-body);color:var(--text);background:var(--surface);border:1.5px solid var(--field-border);border-radius:9px;padding:10px}
+
+/* Rodapé */
+.foot{margin-top:46px;display:grid;gap:14px}
+.signoff{font-family:var(--f-script);font-size:34px;line-height:1.1;color:var(--gold)}
+.foot-note{font-size:14px;color:var(--muted);max-width:62ch}
+
+@media (max-width:760px){
+  .sheet-stamps{grid-template-columns:minmax(0,1fr);max-width:440px;gap:20px}
+  /* À espera de sorteio: os três selos vazios ficam numa linha compacta */
+  .sheet.is-pending .sheet-stamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .sheet.is-pending .stamp{--hole:3.5px;--step:11px;padding:7px}
+  .sheet.is-pending .stamp-face{padding:9px 8px 10px;gap:4px;outline-offset:-5px}
+  .sheet.is-pending .stamp-course{font-size:12.5px;gap:5px;flex-direction:column;align-items:flex-start}
+  .sheet.is-pending .stamp-code,.sheet.is-pending .stamp-ideas{display:none}
+  .sheet.is-pending .stamp-cuisine{font-size:26px;border-bottom:0;padding-bottom:0}
+}
+@media (max-width:600px){
+  .cover-grid{grid-template-columns:minmax(0,1fr)}
+  .seal{width:110px;justify-self:start;order:-1;margin:0 0 8px}
+  .seal b{font-size:40px}
+  .tag{padding-right:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .stamp.is-landed,.sheet.is-revealing.is-cancelled .postmark{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="app" class="page"></div>
+<noscript><p style="padding:16px">Esta página precisa de JavaScript para mostrar e fazer o sorteio.</p></noscript>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Ligação à base de dados (Supabase) ----------
+     A chave abaixo é a chave PUBLICÁVEL do projeto, feita para estar no browser: só dá para LER as tabelas
+     e chamar a função `sortear`. As regras (um sorteio por casal, países únicos, escolha ao acaso)
+     são aplicadas no servidor — ver supabase/schema.sql. */
+  var CONFIG = {
+    url: 'https://dpiwbxalxpixdqsojohs.supabase.co',
+    key: 'sb_publishable_wZktXFqSUgQuQE3qW1R75w_RD5xWTms',
+    pollMs: 12000
+  };
+
+  var COURSES = [
+    { id:'entrada',   label:'Entrada' },
+    { id:'principal', label:'Prato principal' },
+    { id:'sobremesa', label:'Sobremesa' }
+  ];
+
+  /* Floco (entrada), estrela (prato principal), bola de Natal (sobremesa) */
+  var ICONS = {
+    entrada: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.4 12 6.6l2.4-2.2M9.6 19.6 12 17.4l2.4 2.2"/></g></svg>',
+    principal: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.6 6.2 20l1.5-6.5-5-4.4 6.6-.6z"/></svg>',
+    sobremesa: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="14.2" r="6.8"/><path d="M5.6 12.4c4.2 1.6 8.6 1.6 12.8 0" stroke-linecap="round"/><rect x="9.8" y="5" width="4.4" height="2.6" rx=".7"/><path d="M12 5V2.8" stroke-linecap="round"/></g></svg>'
+  };
+
+  /* Ideias de pratos por país e momento da refeição (os países em si vêm da base de dados) */
+  var IDEAS = {
+    jpn:{ entrada:['gyoza','edamame com sal','sunomono de pepino'], principal:['caril japonês (kare)','frango teriyaki','okonomiyaki'], sobremesa:['mochi','dorayaki','cheesecake japonês'] },
+    mex:{ entrada:['guacamole com totopos','quesadillas','elote'], principal:['tacos al pastor','enchiladas verdes','cochinita pibil'], sobremesa:['churros com chocolate','flan de cajeta','pastel tres leches'] },
+    ind:{ entrada:['chamuças','pakoras','papadums com chutney'], principal:['butter chicken','chana masala','biryani'], sobremesa:['gulab jamun','kheer','kulfi'] },
+    mar:{ entrada:['zaalouk','briouats','sopa harira'], principal:['tajine de borrego com ameixas','cuscuz de legumes','pastilla de frango'], sobremesa:['chebakia','laranja com canela','kaab el ghazal'] },
+    tha:{ entrada:['satay de frango','som tam','crepes primavera'], principal:['pad thai','caril verde','caril massaman'], sobremesa:['arroz glutinoso com manga','banana em leite de coco','tub tim krob'] },
+    ita:{ entrada:['bruschetta','vitello tonnato','arancini'], principal:['lasanha','risotto ai funghi','ossobuco'], sobremesa:['tiramisù','panna cotta','cannoli'] },
+    lbn:{ entrada:['húmus','tabule','baba ganoush'], principal:['kafta','kibbeh','frango shawarma'], sobremesa:['baklava','mouhalabieh','maamoul'] },
+    per:{ entrada:['ceviche','causa limeña','papa a la huancaína'], principal:['lomo saltado','ají de gallina','arroz con pollo'], sobremesa:['suspiro limeño','picarones','mazamorra morada'] },
+    grc:{ entrada:['tzatziki com pão pita','spanakopita','salada grega'], principal:['moussaka','souvlaki','pastitsio'], sobremesa:['loukoumades','galaktoboureko','iogurte grego com mel e nozes'] },
+    kor:{ entrada:['pajeon','mandu','japchae'], principal:['bulgogi','bibimbap','frango frito coreano'], sobremesa:['hotteok','yakgwa','songpyeon'] },
+    bra:{ entrada:['pão de queijo','coxinhas','pastéis de feira'], principal:['feijoada','moqueca','escondidinho'], sobremesa:['brigadeiros','quindim','pudim de leite condensado'] },
+    vnm:{ entrada:['rolinhos frescos (gỏi cuốn)','nem rán','salada de papaia verde'], principal:['pho','bánh mì','bún chả'], sobremesa:['chè','bánh flan','bolo de banana (bánh chuối)'] },
+    fra:{ entrada:['quiche lorraine','gougères','sopa de cebola'], principal:['boeuf bourguignon','coq au vin','ratatouille'], sobremesa:['crème brûlée','tarte tatin','mousse au chocolat'] },
+    tur:{ entrada:['sigara böreği','cacık','ezme'], principal:['köfte','karnıyarık','tavuk şiş'], sobremesa:['sütlaç','revani','künefe'] },
+    esp:{ entrada:['croquetas','gazpacho','pimientos de padrón'], principal:['paella','fideuà','pollo al ajillo'], sobremesa:['crema catalana','tarta de Santiago','torrijas'] },
+    chn:{ entrada:['jiaozi','crepes chineses','salada de pepino esmagado'], principal:['frango kung pao','porco agridoce','mapo tofu'], sobremesa:['dan tat','jian dui (bolinhas de sésamo)','bolo da lua'] },
+    usa:{ entrada:['asinhas buffalo','cornbread','ovos recheados (deviled eggs)'], principal:['pulled pork','costeletas BBQ','jambalaya'], sobremesa:['pecan pie','brownies','key lime pie'] },
+    arg:{ entrada:['empanadas','provoleta','pão com chimichurri'], principal:['milanesa a la napolitana','locro','matambre arrollado'], sobremesa:['alfajores','panqueques com doce de leite','chocotorta'] },
+    moz:{ entrada:['chamuças','rissóis de camarão','bajias'], principal:['caril de camarão','frango à zambeziana','matapa'], sobremesa:['bolo polana','pudim de coco'] },
+    deu:{ entrada:['pretzels com obatzda','salada de batata','sopa de lentilhas'], principal:['schnitzel','bratwurst com chucrute','sauerbraten'], sobremesa:['bolo floresta negra','strudel de maçã','bienenstich'] }
+  };
+
+  var WEEKDAYS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var MONTHS_SHORT = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  var ROTS = [-1.3, 0.9, -0.6, 1.4, -1.0, 0.5, -1.6, 1.2, -0.4];
+  var SEEN_KEY = 'jantar-mundo-vistos';
+  var DEFAULT_DATE = '2026-12-07';
+  var RULE = 'Cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país. Nenhum país se repete.';
+  var NOTE_TITLE = 'Tragam porções pequenas';
+
+  /* ---------- Utilitários ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function rnd(n){ return Math.floor(Math.random() * n); } /* só para a animação; o sorteio real é feito no servidor */
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function plural(n, one, many){ return n === 1 ? one : many; }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function reducedMotion(){
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; }
+  }
+  function readSeen(){
+    try { var v = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch(e){ return null; }
+  }
+  function writeSeen(map){ try { localStorage.setItem(SEEN_KEY, JSON.stringify(map)); } catch(e){} }
+  function pageUrl(){ return location.href.split('#')[0]; }
+
+  /* Datas (sempre em hora local) */
+  function parseDate(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d) || d.getDate() !== +m[3] ? null : d;
+  }
+  function dateOr(s){ return parseDate(s) || parseDate(DEFAULT_DATE); }
+  function longDate(s){
+    var d = dateOr(s), w = WEEKDAYS[d.getDay()];
+    return w.charAt(0).toUpperCase() + w.slice(1) + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+  }
+  function daysLeft(s){
+    var d = dateOr(s), now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((d - today) / 86400000);
+  }
+
+  /* ---------- API ---------- */
+  async function api(path, opts){
+    opts = opts || {};
+    var res, data = null, headers = { apikey:CONFIG.key, Accept:'application/json' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    try {
+      res = await fetch(CONFIG.url + '/rest/v1/' + path, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        cache: 'no-store'
+      });
+    } catch(e) { throw { kind:'network' }; }
+    try { data = await res.json(); } catch(e) {}
+    if (!res.ok) throw { kind:'api', status:res.status, message:(data && (data.message || data.hint)) || '' };
+    return data;
+  }
+
+  /* ---------- Estado ---------- */
+  var state = { loaded:false, error:null, jantar:{ data:DEFAULT_DATE, hora:'', local:'' }, casais:[], paises:{}, sorteios:{} };
+  var busy = false, revealing = false, pendingRender = false, confirmFor = null, notes = {}, signature = '';
+  var app = document.getElementById('app');
+
+  function applyData(rows){
+    var j = Array.isArray(rows[0]) && rows[0][0] ? rows[0][0] : {};
+    state.jantar = { data: parseDate(j.data) ? j.data : DEFAULT_DATE, hora: typeof j.hora === 'string' ? j.hora.slice(0, 5) : '', local: typeof j.local === 'string' ? j.local : '' };
+    state.casais = (rows[1] || []).filter(function(c){ return c && typeof c.id === 'string' && typeof c.nome === 'string'; });
+    var paises = {};
+    (rows[2] || []).forEach(function(p){ if (p && typeof p.id === 'string') paises[p.id] = p; });
+    state.paises = paises;
+    var sorteios = {};
+    (rows[3] || []).forEach(function(s){ if (s && paises[s.pais_id]) sorteios[s.casal_id] = { pais_id:s.pais_id, em:s.sorteado_em || '' }; });
+    state.sorteios = sorteios;
+    state.loaded = true;
+    state.error = null;
+  }
+  function makeSignature(){ return JSON.stringify([state.jantar, state.casais, state.sorteios]); }
+  async function loadAll(){
+    var rows = await Promise.all([
+      api('jantar?select=data,hora,local&id=eq.1'),
+      api('casais?select=id,nome,ordem&order=ordem.asc'),
+      api('paises?select=id,nome,de,codigo,ativo'),
+      api('sorteios?select=casal_id,pais_id,sorteado_em')
+    ]);
+    applyData(rows);
+  }
+
+  function drawOf(cid){
+    var s = state.sorteios[cid];
+    if (!s) return null;
+    var p = state.paises[s.pais_id];
+    return { id:p.id, nome:p.nome, de:p.de, codigo:p.codigo, key:p.id + '@' + s.em };
+  }
+  function drawnCount(){ return state.casais.filter(function(c){ return state.sorteios[c.id]; }).length; }
+  function coupleCount(){ return state.casais.length || 3; }
+
+  /* ---------- Render ---------- */
+  function eventLine(){
+    var s = longDate(state.jantar.data);
+    if (state.jantar.hora) s += ', às ' + state.jantar.hora;
+    if (state.jantar.local) s += ', ' + state.jantar.local;
+    return s;
+  }
+  function noteText(n){
+    return 'Vão estar ' + (n * COURSES.length) + ' pratos na mesa para ' + (n * 2) + ' pessoas. Basta uma quantidade pequena de cada, o suficiente para todos provarem.';
+  }
+
+  function sealHTML(){
+    var d = daysLeft(state.jantar.data), inner, label;
+    if (d > 1) { inner = '<span>Faltam</span><b>' + d + '</b><span>dias</span>'; label = 'Faltam ' + d + ' dias para o jantar'; }
+    else if (d === 1) { inner = '<span>Falta</span><b>1</b><span>dia</span>'; label = 'Falta 1 dia para o jantar'; }
+    else if (d === 0) { inner = '<span>É</span><b>hoje</b>'; label = 'O jantar é hoje'; }
+    else { inner = '<span>Já</span><b>foi</b>'; label = 'O jantar já foi'; }
+    return '<div class="seal" role="img" aria-label="' + esc(label) + '">' + inner + '</div>';
+  }
+
+  function coverHTML(){
+    return '<header class="cover">' +
+      '<div class="airmail" aria-hidden="true"></div>' +
+      '<div class="cover-grid">' +
+        '<div class="cover-text">' +
+          '<p class="kicker">Edição de Natal</p>' +
+          '<h1 class="title">Jantar à Volta do Mundo</h1>' +
+          '<p class="when">' + esc(eventLine()) + '</p>' +
+          '<p class="lede">' + esc(RULE) + '</p>' +
+          '<div class="tag-wrap"><aside class="tag" aria-labelledby="nota-t">' +
+            '<p class="tag-title" id="nota-t">' + esc(NOTE_TITLE) + '</p>' +
+            '<p class="tag-text">' + esc(noteText(coupleCount())) + '</p>' +
+          '</aside></div>' +
+        '</div>' +
+        sealHTML() +
+      '</div>' +
+    '</header>';
+  }
+
+  function postmarkSVG(idx){
+    var d = dateOr(state.jantar.data), pid = 'pm-arco-' + idx;
+    return '<svg class="postmark" viewBox="0 0 200 100" aria-hidden="true" focusable="false">' +
+      '<g fill="none" stroke="currentColor" stroke-width="2.2">' +
+        '<path d="M4 36q10-7 20 0t20 0 20 0 20 0 20 0"/>' +
+        '<path d="M4 50q10-7 20 0t20 0 20 0 20 0 20 0"/>' +
+        '<path d="M4 64q10-7 20 0t20 0 20 0 20 0 20 0"/>' +
+        '<circle cx="152" cy="50" r="43"/>' +
+        '<circle cx="152" cy="50" r="30" stroke-width="1.4"/>' +
+      '</g>' +
+      '<defs><path id="' + pid + '" d="M115 50a37 37 0 0 1 74 0"/></defs>' +
+      '<text class="pm-arc"><textPath href="#' + pid + '" startOffset="50%" text-anchor="middle">CORREIO DE NATAL</textPath></text>' +
+      '<text class="pm-day" x="152" y="53" text-anchor="middle">' + pad2(d.getDate()) + ' ' + MONTHS_SHORT[d.getMonth()] + '</text>' +
+      '<text class="pm-year" x="152" y="67" text-anchor="middle">' + d.getFullYear() + '</text>' +
+    '</svg>';
+  }
+
+  function stampHTML(d, course, rot){
+    var ideas = d && IDEAS[d.id] ? IDEAS[d.id][course.id] : null;
+    var ideasText = d ? (ideas ? 'Ideias: ' + ideas.join(', ') : 'Sem ideias guardadas para este país: surpreendam-nos.') : 'As ideias aparecem depois do sorteio.';
+    return '<div class="stamp ink-' + course.id + '" role="group" style="--rot:' + rot + 'deg" data-final="' + esc(d ? d.nome : '?') + '" data-code="' + esc(d ? d.codigo : '···') + '"' +
+      ' aria-label="' + esc(course.label + (d ? ' ' + d.de : ', país por sortear')) + '">' +
+      '<div class="stamp-face">' +
+        '<div class="stamp-top"><span class="stamp-course">' + ICONS[course.id] + esc(course.label) + '</span><span class="stamp-code" aria-hidden="true">' + esc(d ? d.codigo : '···') + '</span></div>' +
+        '<div class="stamp-cuisine">' + esc(d ? d.nome : '?') + '</div>' +
+        '<p class="stamp-ideas">' + esc(ideasText) + '</p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function sheetHTML(c, i){
+    var d = drawOf(c.id), r = i * COURSES.length, id = esc(c.id);
+    var action = '';
+    if (!d && confirmFor !== c.id) {
+      action = '<div class="actions"><button type="button" class="btn btn-primary" data-action="ask" data-id="' + id + '"' + (busy ? ' disabled' : '') + ' aria-label="Sortear o país de ' + esc(c.nome) + '">Sortear país</button></div>';
+    }
+    var confirm = (!d && confirmFor === c.id)
+      ? '<div class="confirm" role="group" aria-labelledby="conf-' + id + '">' +
+          '<p class="confirm-text" id="conf-' + id + '">Vão sortear o país de <strong>' + esc(c.nome) + '</strong>. O resultado fica guardado e não dá para repetir.</p>' +
+          '<div class="actions"><button type="button" class="btn btn-primary" data-action="draw" data-id="' + id + '"' + (busy ? ' disabled' : '') + '>Sim, sortear</button>' +
+          '<button type="button" class="btn btn-quiet" data-action="cancel">Cancelar</button></div>' +
+        '</div>'
+      : '';
+    var note = notes[c.id];
+    return '<article class="sheet' + (d ? '' : ' is-pending') + '" id="folha-' + id + '" data-key="' + esc(d ? d.key : '') + '" aria-labelledby="folha-t-' + id + '">' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title"><h3 class="sheet-name" id="folha-t-' + id + '">' + esc(c.nome) + '</h3><p class="sheet-sub">' + esc(d ? 'trazem a ementa ' + d.de : 'ainda não sortearam') + '</p></div>' +
+        action +
+      '</div>' +
+      confirm +
+      '<p class="status' + (note && note.error ? ' is-error' : '') + '" id="estado-' + id + '" role="status" aria-live="polite">' + esc(note ? note.text : '') + '</p>' +
+      '<div class="sheet-stamps">' +
+        COURSES.map(function(course, j){ return stampHTML(d, course, ROTS[(r + j) % ROTS.length]); }).join('') +
+        (d ? postmarkSVG(i) : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function resultsHTML(){
+    var body, meta = '', actions = '';
+    if (!state.loaded && !state.error) {
+      body = '<div class="loading" role="status">A carregar a ementa…</div>';
+    } else if (!state.loaded && state.error) {
+      body = '<div class="loading"><p class="banner">Não foi possível carregar os sorteios. Verifica a ligação à internet e tenta outra vez.</p>' +
+        '<div class="actions"><button type="button" class="btn" data-action="retry">Tentar outra vez</button></div></div>';
+    } else {
+      var n = state.casais.length, k = drawnCount();
+      meta = k === 0 ? 'Ainda nenhum casal sorteou. Carreguem em «Sortear país» no nome do vosso casal: cada casal só sorteia uma vez.'
+        : (k === n ? 'Todos os casais já sortearam. Bom apetite!' : 'Já sortearam ' + k + ' de ' + n + ' casais. Cada casal só sorteia uma vez.');
+      actions = '<div class="actions">' +
+        (k ? '<button type="button" class="btn" data-action="replay" id="btn-replay">Rever o sorteio</button>' : '') +
+        '<button type="button" class="btn" data-action="copy">Copiar resumo</button></div>';
+      body = '<div class="sheets" id="menu">' + state.casais.map(sheetHTML).join('') + '</div>' +
+        (state.error ? '<p class="banner">Sem ligação ao servidor neste momento. A página volta a tentar sozinha.</p>' : '');
+    }
+    return '<section class="section" id="resultados" aria-labelledby="res-t">' +
+      '<div class="section-head">' +
+        '<div><h2 id="res-t" class="section-title">Ementa de Natal</h2>' + (meta ? '<p class="meta">' + esc(meta) + '</p>' : '') + '</div>' +
+        actions +
+      '</div>' +
+      body +
+      '<div id="copy-slot"></div>' +
+      '<p class="status" id="copy-status" role="status" aria-live="polite"></p>' +
+    '</section>';
+  }
+
+  function footHTML(){
+    return '<footer class="foot"><div class="airmail" aria-hidden="true"></div><p class="signoff">Boas festas</p>' +
+      '<p class="foot-note">O país é escolhido ao acaso no servidor, entre os que ainda estão livres. Depois de sorteado, fica guardado para todos.</p></footer>';
+  }
+
+  function render(){
+    if (revealing) { pendingRender = true; return; }
+    var focusAction = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-action') : null;
+    var focusId = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-id') : null;
+    app.innerHTML = coverHTML() + resultsHTML() + footHTML();
+    if (focusAction) {
+      var again = app.querySelector('[data-action="' + focusAction + '"]' + (focusId ? '[data-id="' + focusId + '"]' : ''));
+      if (again) again.focus();
+    }
+  }
+
+  /* Atualiza só a folha de um casal (não interrompe uma animação a correr noutra folha) */
+  function renderSheet(cid){
+    var i = -1;
+    state.casais.forEach(function(c, k){ if (c.id === cid) i = k; });
+    var el = document.getElementById('folha-' + cid);
+    if (i < 0 || !el || el.classList.contains('is-revealing')) { render(); return; }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = sheetHTML(state.casais[i], i);
+    el.replaceWith(tmp.firstChild);
+  }
+
+  /* ---------- Revelação: cada folha roda pelos países, assenta e é carimbada ---------- */
+  function spinSheet(sheet, pool){
+    var stamps = Array.prototype.slice.call(sheet.querySelectorAll('.stamp'));
+    stamps.forEach(function(s){ s.classList.remove('is-waiting'); s.classList.add('is-spinning'); });
+    var end = Date.now() + 750;
+    return new Promise(function(resolve){
+      var t = setInterval(function(){
+        stamps.forEach(function(s){
+          var p = pool[rnd(pool.length)];
+          s.querySelector('.stamp-cuisine').textContent = p.nome;
+          s.querySelector('.stamp-code').textContent = p.codigo;
+        });
+        if (Date.now() >= end) {
+          clearInterval(t);
+          stamps.forEach(function(s){
+            s.querySelector('.stamp-cuisine').textContent = s.dataset.final;
+            s.querySelector('.stamp-code').textContent = s.dataset.code;
+            s.classList.remove('is-spinning');
+            void s.offsetWidth;
+            s.classList.add('is-landed');
+          });
+          setTimeout(function(){ sheet.classList.add('is-cancelled'); setTimeout(resolve, 300); }, 320);
+        }
+      }, 70);
+    });
+  }
+  async function playReveal(ids, scrollId){
+    if (revealing || reducedMotion()) return;
+    var sheets = ids.filter(function(id){ return state.sorteios[id]; })
+      .map(function(id){ return document.getElementById('folha-' + id); }).filter(Boolean);
+    if (!sheets.length) return;
+    revealing = true;
+    var menu = document.getElementById('menu');
+    if (menu) menu.setAttribute('aria-busy', 'true');
+    var btn = document.getElementById('btn-replay');
+    if (btn) btn.disabled = true;
+    var pool = Object.keys(state.paises).map(function(k){ return state.paises[k]; });
+    sheets.forEach(function(sh){
+      sh.classList.remove('is-cancelled');
+      sh.classList.add('is-revealing');
+      sh.querySelectorAll('.stamp').forEach(function(s){
+        s.classList.remove('is-landed', 'is-spinning');
+        s.classList.add('is-waiting');
+        s.querySelector('.stamp-cuisine').textContent = '?';
+        s.querySelector('.stamp-code').textContent = '···';
+      });
+    });
+    var target = scrollId ? document.getElementById('folha-' + scrollId) : null;
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior:'smooth', block:'center' });
+    await sleep(450);
+    for (var i = 0; i < sheets.length; i++) {
+      if (!sheets[i].isConnected) break;
+      await spinSheet(sheets[i], pool);
+    }
+    sheets.forEach(function(sh){ sh.classList.remove('is-revealing', 'is-cancelled'); });
+    revealing = false;
+    if (menu) menu.removeAttribute('aria-busy');
+    var b2 = document.getElementById('btn-replay');
+    if (b2) b2.disabled = false;
+    if (pendingRender) { pendingRender = false; render(); }
+  }
+
+  /* Mostra a animação dos sorteios que este browser ainda não viu */
+  function revealUnseen(firstId){
+    var seen = readSeen();
+    if (!seen) return;
+    var fresh = state.casais.map(function(c){ return c.id; }).filter(function(cid){ var d = drawOf(cid); return d && seen[cid] !== d.key; });
+    if (firstId) fresh = [firstId].concat(fresh.filter(function(cid){ return cid !== firstId; }));
+    var next = {};
+    state.casais.forEach(function(c){ var d = drawOf(c.id); if (d) next[c.id] = d.key; });
+    writeSeen(next);
+    if (fresh.length) playReveal(fresh, firstId);
+  }
+
+  /* ---------- Sincronização: lê o servidor de tempos a tempos enquanto a página está visível ---------- */
+  var pollTimer = 0;
+  async function refresh(){
+    try {
+      await loadAll();
+      var sig = makeSignature();
+      if (sig !== signature) {
+        signature = sig;
+        Object.keys(notes).forEach(function(cid){ if (state.sorteios[cid] && notes[cid] && !notes[cid].keep) delete notes[cid]; });
+        if (confirmFor && state.sorteios[confirmFor]) confirmFor = null;
+        render();
+        revealUnseen(null);
+      }
+    } catch(e) {
+      state.error = e;
+      if (!state.loaded) render();
+    }
+  }
+  function schedule(){
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(async function(){
+      if (!document.hidden && !busy) await refresh();
+      schedule();
+    }, CONFIG.pollMs);
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !busy) refresh(); });
+
+  /* ---------- Sorteio ---------- */
+  async function draw(cid){
+    if (busy || state.sorteios[cid]) return;
+    busy = true;
+    notes[cid] = { text:'A sortear…' };
+    renderSheet(cid);
+    try {
+      await api('rpc/sortear', { method:'POST', body:{ p_casal:cid } });
+      busy = false;
+      confirmFor = null;
+      delete notes[cid];
+      try { await loadAll(); signature = makeSignature(); } catch(err) { state.error = err; }
+      render();
+      revealUnseen(cid);
+    } catch(e) {
+      busy = false;
+      confirmFor = null;
+      var msg = e && e.message || '';
+      if (/ja_sorteado/.test(msg)) notes[cid] = { text:'Este casal já tinha sorteado. O país está na folha.', keep:true };
+      else if (/sem_paises/.test(msg)) notes[cid] = { text:'Já não há países livres. Fala com quem organiza o jantar.', error:true, keep:true };
+      else if (/casal_inexistente/.test(msg)) notes[cid] = { text:'Este casal já não está na lista. Recarrega a página.', error:true, keep:true };
+      else if (e && e.kind === 'network') notes[cid] = { text:'Não foi possível ligar ao servidor. Verifica a internet e tenta outra vez.', error:true, keep:true };
+      else notes[cid] = { text:'Não foi possível sortear agora. Tenta outra vez dentro de momentos.', error:true, keep:true };
+      signature = '';
+      await refresh();
+      render();
+    }
+  }
+
+  /* ---------- Copiar ---------- */
+  function resultText(){
+    var lines = ['Jantar à Volta do Mundo, edição de Natal', eventLine(), ''];
+    state.casais.forEach(function(c){
+      var d = drawOf(c.id);
+      if (!d) { lines.push(c.nome + ': ainda por sortear', ''); return; }
+      lines.push(c.nome + ', ementa ' + d.de);
+      COURSES.forEach(function(course){
+        var ideas = IDEAS[d.id] ? IDEAS[d.id][course.id] : null;
+        lines.push('- ' + course.label + (ideas ? ' (ideias: ' + ideas.join(', ') + ')' : ''));
+      });
+      lines.push('');
+    });
+    lines.push('Nota: ' + NOTE_TITLE.toLowerCase() + '. ' + noteText(coupleCount()), '', 'Sorteiem e vejam aqui: ' + pageUrl());
+    return lines.join('\n');
+  }
+  function copyText(text){
+    function fallback(){
+      var slot = document.getElementById('copy-slot');
+      if (!slot) return;
+      slot.innerHTML = '<label class="sr-only" for="copy-text">Texto para copiar</label><textarea class="copy-fallback" id="copy-text" readonly></textarea>';
+      var ta = document.getElementById('copy-text');
+      ta.value = text;
+      ta.focus();
+      ta.select();
+      document.getElementById('copy-status').textContent = 'Não foi possível copiar automaticamente. O texto ficou selecionado: copia-o com Ctrl+C ou pelo menu do telemóvel.';
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function(){
+        document.getElementById('copy-status').textContent = 'Resumo copiado. Já o podes colar na conversa do grupo.';
+      }, fallback);
+    } catch(e) { fallback(); }
+  }
+
+  /* ---------- Eventos ---------- */
+  app.addEventListener('click', function(e){
+    var t = e.target.closest('[data-action]');
+    if (!t || !app.contains(t)) return;
+    var id = t.getAttribute('data-id');
+    switch (t.getAttribute('data-action')) {
+      case 'ask': {
+        if (busy) return;
+        var prev = confirmFor;
+        confirmFor = id;
+        if (prev && prev !== id) renderSheet(prev);
+        renderSheet(id);
+        var yes = app.querySelector('[data-action="draw"][data-id="' + id + '"]');
+        if (yes) yes.focus();
+        break;
+      }
+      case 'cancel': {
+        var back = confirmFor;
+        confirmFor = null;
+        if (back) renderSheet(back);
+        var b = back && app.querySelector('[data-action="ask"][data-id="' + back + '"]');
+        if (b) b.focus();
+        break;
+      }
+      case 'draw':
+        draw(id);
+        break;
+      case 'retry':
+        state.error = null;
+        render();
+        refresh();
+        break;
+      case 'replay':
+        playReveal(state.casais.map(function(c){ return c.id; }), null);
+        break;
+      case 'copy':
+        copyText(resultText());
+        break;
+    }
+  });
+
+  /* ---------- Neve: canvas leve, pausa quando a página está escondida, parada com movimento reduzido ---------- */
+  function startSnow(){
+    var cv = document.getElementById('snow');
+    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    if (!ctx) return;
+    var flakes = [], w = 0, h = 0, raf = 0, last = 0, color = '#ffffff', still = reducedMotion(), queued = false;
+    function readColor(){
+      try { color = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || '#ffffff'; } catch(e){}
+    }
+    function make(anywhere){
+      var r = 0.8 + Math.random() * 2.2;
+      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -r * 2, r: r, vy: 14 + r * 9, ph: Math.random() * 6.283, sway: 8 + Math.random() * 14, a: 0.35 + Math.random() * 0.5 };
+    }
+    function size(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var target = Math.round(Math.min(110, Math.max(28, (w * h) / 12000)));
+      while (flakes.length < target) flakes.push(make(true));
+      flakes.length = target;
+      flakes.forEach(function(f){ if (f.x > w) f.x = Math.random() * w; if (f.y > h) f.y = Math.random() * h; });
+    }
+    function paint(){
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = color;
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        ctx.globalAlpha = f.a;
+        ctx.beginPath();
+        ctx.arc(f.x + Math.sin(f.ph) * f.sway * 0.35, f.y, f.r, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function tick(t){
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+      last = t;
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt;
+        f.ph += dt * 0.9;
+        if (f.y - f.r > h) { flakes[i] = make(false); }
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    }
+    function play(){ if (!raf && !still && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } }
+    function stop(){ if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    readColor(); size(); paint(); play();
+    window.addEventListener('resize', function(){
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function(){ queued = false; size(); paint(); });
+    });
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) stop(); else play(); });
+    try {
+      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function(e){ still = e.matches; if (still) { stop(); paint(); } else play(); });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ readColor(); paint(); });
+    } catch(e){}
+  }
+
+  /* ---------- Arranque ---------- */
+  render();
+  startSnow();
+  refresh().then(schedule);
+})();
+</script>
+</body>
+</html>

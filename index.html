@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Pinyon+Script&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: correio de Natal. Cabeçalho de carta com faixa de correio aéreo, selo de lacre (contagem) e etiqueta de presente (nota das quantidades);
+/* Layout: correio de Natal. Cabeçalho de carta com faixa de correio aéreo, selo de lacre (contagem) e um Pai Natal a acenar com «Feliz Natal»;
    a ementa é um selo por casal com o prato e o país que o casal sorteou, carimbado com o dia do jantar.
    Alinhado à esquerda. Neve suave atrás de tudo. */
 :root{
@@ -55,6 +55,16 @@
   --seal-hi:#c8434f;
   --seal-deep:#5f0f18;
   --on-seal:#fff1e2;
+  /* Pai Natal (ilustração): iguais nos dois temas */
+  --santa-red:#c8343f;
+  --santa-white:#fffaf3;
+  --santa-line:#d3c8b8;
+  --santa-skin:#f4c7a5;
+  --santa-cheek:#ee8f8f;
+  --santa-nose:#e48a78;
+  --santa-ink:#3b2a26;
+  --santa-mouth:#8c1f2b;
+  --santa-mitten:#1c6448;
   /* Tipografia */
   --f-display:"Gloock",Georgia,"Times New Roman",serif;
   --f-script:"Pinyon Script","Snell Roundhand","Brush Script MT",cursive;
@@ -122,20 +132,33 @@ p{margin:0}
 .when{margin-top:18px;font-size:17px;font-weight:600}
 .lede{max-width:54ch;color:var(--muted);font-size:17px}
 
-/* Etiqueta de presente com a nota das quantidades */
-.tag-wrap{margin-top:22px;max-width:620px;filter:drop-shadow(0 6px 10px var(--shadow))}
-.tag{
-  position:relative;background:var(--stamp-paper);color:var(--stamp-text);
-  padding:15px 20px 16px 46px;
-  clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 50%);
+/* Pai Natal a acenar com balão */
+.greet{display:flex;align-items:center;gap:16px;margin-top:18px;min-width:0}
+.santa{width:132px;height:auto;flex:none;overflow:visible}
+.santa .s-red{fill:var(--santa-red)}
+.santa .s-sleeve{fill:none;stroke:var(--santa-red);stroke-width:17;stroke-linecap:round}
+.santa .s-white{fill:var(--santa-white)}
+.santa .s-line{stroke:var(--santa-line);stroke-width:2}
+.santa .s-outline{fill:var(--santa-white);stroke:var(--santa-line);stroke-width:4}
+.santa .s-skin{fill:var(--santa-skin)}
+.santa .s-cheek{fill:var(--santa-cheek);opacity:.8}
+.santa .s-nose{fill:var(--santa-nose)}
+.santa .s-eye{fill:none;stroke:var(--santa-ink);stroke-width:3.2;stroke-linecap:round}
+.santa .s-mouth{fill:var(--santa-mouth)}
+.santa .s-mitten{fill:var(--santa-mitten)}
+.santa-arm{transform-box:view-box;transform-origin:120px 152px;animation:acenar 1.1s ease-in-out .6s 3}
+.greet:hover .santa-arm{animation:acenar-de-novo 1.1s ease-in-out 2}
+@keyframes acenar{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+@keyframes acenar-de-novo{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+.bubble{
+  position:relative;background:var(--stamp-paper);color:var(--stamp-principal);
+  font-family:var(--f-display);font-size:clamp(26px,3.4vw,36px);line-height:1.1;
+  padding:14px 22px 16px;border-radius:24px;filter:drop-shadow(0 6px 10px var(--shadow));
 }
-.tag::before{
-  content:"";position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;
-  background:var(--bg);box-shadow:inset 0 0 0 2px var(--stamp-principal);
+.bubble::before{
+  content:"";position:absolute;left:-13px;top:50%;margin-top:-11px;
+  border-style:solid;border-width:11px 14px 11px 0;border-color:transparent var(--stamp-paper) transparent transparent;
 }
-.tag::after{content:"";position:absolute;inset:5px 6px 5px 30px;border:1px dashed color-mix(in srgb,var(--stamp-principal) 45%,transparent);pointer-events:none}
-.tag-title{font-weight:700;font-size:16.5px;color:var(--stamp-principal)}
-.tag-text{font-size:15.5px;margin-top:3px;max-width:60ch}
 
 /* Selo de lacre com a contagem */
 .seal{
@@ -258,9 +281,11 @@ p{margin:0}
   .cover-grid{grid-template-columns:minmax(0,1fr)}
   .seal{width:110px;justify-self:start;order:-1;margin:0 0 8px}
   .seal b{font-size:40px}
-  .tag{padding-right:16px}
+  .santa{width:104px}
+  .greet{gap:12px}
 }
 @media (prefers-reduced-motion: reduce){
+  .santa-arm,.greet:hover .santa-arm{animation:none}
   .stamp.is-landed,.sheet.is-revealing.is-cancelled .postmark{animation:none}
 }
 </style>
@@ -329,7 +354,6 @@ p{margin:0}
   var SEEN_KEY = 'jantar-mundo-vistos';
   var DEFAULT_DATE = '2026-12-07';
   var RULE = 'Cada casal sorteia um prato (entrada, prato principal ou sobremesa) e um país. Nenhum prato nem país se repete.';
-  var NOTE_TITLE = 'Quantidades';
 
   /* ---------- Utilitários ---------- */
   function esc(s){
@@ -422,17 +446,32 @@ p{margin:0}
     return { id:p.id, nome:p.nome, de:p.de, codigo:p.codigo, prato:s.prato, key:s.prato + ':' + p.id + '@' + s.em };
   }
   function drawnCount(){ return state.casais.filter(function(c){ return state.sorteios[c.id]; }).length; }
-  function coupleCount(){ return state.casais.length || 3; }
 
   /* ---------- Render ---------- */
+  /* Pai Natal original: casaco, braço a acenar, cara, barba (contorno + preenchimento), gorro, olhos felizes e boca aberta */
+  var SANTA = '<svg class="santa" viewBox="0 0 170 180" role="img" aria-label="Pai Natal a acenar">' +
+    '<defs><g id="pn-barba"><circle cx="50" cy="92" r="14"/><circle cx="110" cy="92" r="14"/><circle cx="56" cy="114" r="16"/><circle cx="104" cy="114" r="16"/><circle cx="80" cy="124" r="20"/><ellipse cx="80" cy="108" rx="28" ry="16"/></g></defs>' +
+    '<path class="s-red" d="M20 180C24 142 50 126 80 126S136 142 140 180Z"/>' +
+    '<rect class="s-white" x="74" y="132" width="12" height="48" rx="3"/>' +
+    '<g class="santa-arm"><path class="s-sleeve" d="M120 152Q136 128 148 110"/><circle class="s-white s-line" cx="148" cy="108" r="9"/>' +
+      '<ellipse class="s-mitten" cx="152" cy="94" rx="11" ry="12"/><ellipse class="s-mitten" cx="140" cy="93" rx="5" ry="7" transform="rotate(-25 140 93)"/></g>' +
+    '<circle class="s-skin" cx="80" cy="80" r="29"/>' +
+    '<use href="#pn-barba" class="s-outline"/><use href="#pn-barba" class="s-white"/>' +
+    '<path class="s-red" d="M47 66C50 32 72 18 98 20c22 2 34 16 38 32-9-6-20-7-28-2 6 6 9 13 10 16Z"/>' +
+    '<circle class="s-white s-line" cx="138" cy="52" r="10"/>' +
+    '<rect class="s-white s-line" x="42" y="58" width="78" height="17" rx="8.5"/>' +
+    '<path class="s-eye" d="M64 81q6-7 12 0M84 81q6-7 12 0"/>' +
+    '<circle class="s-cheek" cx="60" cy="90" r="6"/><circle class="s-cheek" cx="100" cy="90" r="6"/>' +
+    '<path class="s-mouth" d="M71 104h18a9 9 0 0 1-18 0z"/>' +
+    '<circle class="s-nose" cx="80" cy="90" r="6"/>' +
+    '<path class="s-white s-line" d="M80 97c-6-7-19-7-25 2 7 6 19 5 25-2z"/><path class="s-white s-line" d="M80 97c6-7 19-7 25 2-7 6-19 5-25-2z"/>' +
+  '</svg>';
+
   function eventLine(){
     var s = longDate(state.jantar.data);
     if (state.jantar.hora) s += ', às ' + state.jantar.hora;
     if (state.jantar.local) s += ', ' + state.jantar.local;
     return s;
-  }
-  function noteText(n){
-    return 'Vão estar ' + n + ' pratos na mesa para ' + (n * 2) + ' pessoas: cada prato deve chegar para todos.';
   }
 
   function sealHTML(){
@@ -453,10 +492,7 @@ p{margin:0}
           '<h1 class="title">Jantar à Volta do Mundo</h1>' +
           '<p class="when">' + esc(eventLine()) + '</p>' +
           '<p class="lede">' + esc(RULE) + '</p>' +
-          '<div class="tag-wrap"><aside class="tag" aria-labelledby="nota-t">' +
-            '<p class="tag-title" id="nota-t">' + esc(NOTE_TITLE) + '</p>' +
-            '<p class="tag-text">' + esc(noteText(coupleCount())) + '</p>' +
-          '</aside></div>' +
+          '<div class="greet">' + SANTA + '<p class="bubble">Feliz Natal <span aria-hidden="true">:D</span></p></div>' +
         '</div>' +
         sealHTML() +
       '</div>' +
@@ -728,8 +764,7 @@ p{margin:0}
       var ideas = IDEAS[d.id] ? IDEAS[d.id][d.prato] : null;
       lines.push('- ' + c.nome + ': ' + courseOf(d.prato).label.toLowerCase() + ' ' + d.de + (ideas ? ' (ideias: ' + ideas.join(', ') + ')' : ''));
     });
-    var nota = noteText(coupleCount());
-    lines.push('', 'Nota: ' + nota.charAt(0).toLowerCase() + nota.slice(1), '', 'Sorteiem e vejam aqui: ' + pageUrl());
+    lines.push('', 'Sorteiem e vejam aqui: ' + pageUrl(), '', 'Feliz Natal! :D');
     return lines.join('\n');
   }
   function copyText(text){

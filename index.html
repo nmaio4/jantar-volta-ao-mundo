@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jantar à Volta do Mundo</title>
-<meta name="description" content="Edição de Natal: cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país.">
+<meta name="description" content="Edição de Natal: cada casal sorteia um prato (entrada, prato principal ou sobremesa) e um país.">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:title" content="Jantar à Volta do Mundo · Edição de Natal">
-<meta property="og:description" content="Cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país.">
+<meta property="og:description" content="Cada casal sorteia um prato e um país. Segunda-feira, 7 de dezembro.">
 <meta property="og:image" content="https://nmaio4.github.io/jantar-volta-ao-mundo/og.png">
 <meta property="og:url" content="https://nmaio4.github.io/jantar-volta-ao-mundo/">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Pinyon+Script&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: correio de Natal. Cabeçalho de carta com faixa de correio aéreo, selo de lacre (contagem) e etiqueta de presente (nota das porções);
-   a ementa é uma folha de três selos por casal (entrada, prato principal, sobremesa) com o país que o casal sorteou, carimbada com o dia do jantar.
+/* Layout: correio de Natal. Cabeçalho de carta com faixa de correio aéreo, selo de lacre (contagem) e etiqueta de presente (nota das quantidades);
+   a ementa é um selo por casal com o prato e o país que o casal sorteou, carimbado com o dia do jantar.
    Alinhado à esquerda. Neve suave atrás de tudo. */
 :root{
   /* Dia de neve (claro) */
@@ -48,6 +49,7 @@
   --stamp-entrada:#1c6448;
   --stamp-principal:#a3202d;
   --stamp-sobremesa:#7a5810;
+  --stamp-pendente:#4f5d56;
   --postmark:#283646;
   --seal:#9b1d2a;
   --seal-hi:#c8434f;
@@ -120,7 +122,7 @@ p{margin:0}
 .when{margin-top:18px;font-size:17px;font-weight:600}
 .lede{max-width:54ch;color:var(--muted);font-size:17px}
 
-/* Etiqueta de presente com a nota das porções */
+/* Etiqueta de presente com a nota das quantidades */
 .tag-wrap{margin-top:22px;max-width:620px;filter:drop-shadow(0 6px 10px var(--shadow))}
 .tag{
   position:relative;background:var(--stamp-paper);color:var(--stamp-text);
@@ -169,14 +171,15 @@ p{margin:0}
 .ink-entrada{--ink:var(--stamp-entrada)}
 .ink-principal{--ink:var(--stamp-principal)}
 .ink-sobremesa{--ink:var(--stamp-sobremesa)}
-.sheets{display:grid;gap:42px;padding-block:24px 6px}
-.sheet{display:grid;gap:14px;min-width:0}
-.sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
-.sheet-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-width:0}
+.ink-pendente{--ink:var(--stamp-pendente)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:40px 30px;padding-block:24px 6px;align-items:start}
+.sheet{display:grid;gap:14px;min-width:0;align-content:start}
+.sheet-head{display:grid;gap:10px;justify-items:start}
+.sheet-title{display:grid;gap:2px;min-width:0}
 .sheet-name{font-family:var(--f-display);font-weight:400;font-size:clamp(25px,2.9vw,31px);line-height:1.1;margin:0;overflow-wrap:anywhere}
 .sheet-sub{color:var(--muted);font-size:16px}
-.sheet-stamps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:4px 4px 8px}
-.confirm{display:grid;gap:10px;background:var(--surface);border:1.5px solid var(--primary);border-radius:12px;padding:14px 16px;max-width:620px}
+.sheet-stamps{position:relative;display:grid;padding:4px 4px 8px;max-width:420px}
+.confirm{display:grid;gap:10px;background:var(--surface);border:1.5px solid var(--primary);border-radius:12px;padding:14px 16px;max-width:420px}
 .confirm-text{font-size:16px}
 .confirm-text strong{font-weight:700}
 
@@ -200,7 +203,7 @@ p{margin:0}
 .stamp-course svg{width:18px;height:18px;flex:none}
 .stamp-code{font-size:12.5px;letter-spacing:.12em}
 .stamp-cuisine{
-  font-family:var(--f-display);font-weight:400;font-size:clamp(28px,2.9vw,36px);line-height:1.04;
+  font-family:var(--f-display);font-weight:400;font-size:clamp(32px,3.4vw,40px);line-height:1.04;
   color:var(--ink);overflow-wrap:break-word;text-wrap:balance;
   border-bottom:1px dashed color-mix(in srgb,var(--ink) 50%,transparent);padding-bottom:9px;
 }
@@ -251,16 +254,6 @@ p{margin:0}
 .signoff{font-family:var(--f-script);font-size:34px;line-height:1.1;color:var(--gold)}
 .foot-note{font-size:14px;color:var(--muted);max-width:62ch}
 
-@media (max-width:760px){
-  .sheet-stamps{grid-template-columns:minmax(0,1fr);max-width:440px;gap:20px}
-  /* À espera de sorteio: os três selos vazios ficam numa linha compacta */
-  .sheet.is-pending .sheet-stamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .sheet.is-pending .stamp{--hole:3.5px;--step:11px;padding:7px}
-  .sheet.is-pending .stamp-face{padding:9px 8px 10px;gap:4px;outline-offset:-5px}
-  .sheet.is-pending .stamp-course{font-size:12.5px;gap:5px;flex-direction:column;align-items:flex-start}
-  .sheet.is-pending .stamp-code,.sheet.is-pending .stamp-ideas{display:none}
-  .sheet.is-pending .stamp-cuisine{font-size:26px;border-bottom:0;padding-bottom:0}
-}
 @media (max-width:600px){
   .cover-grid{grid-template-columns:minmax(0,1fr)}
   .seal{width:110px;justify-self:start;order:-1;margin:0 0 8px}
@@ -291,10 +284,12 @@ p{margin:0}
   };
 
   var COURSES = [
-    { id:'entrada',   label:'Entrada' },
-    { id:'principal', label:'Prato principal' },
-    { id:'sobremesa', label:'Sobremesa' }
+    { id:'entrada',   label:'Entrada',         art:'a entrada' },
+    { id:'principal', label:'Prato principal', art:'o prato principal' },
+    { id:'sobremesa', label:'Sobremesa',       art:'a sobremesa' }
   ];
+  function courseOf(id){ for (var i = 0; i < COURSES.length; i++) if (COURSES[i].id === id) return COURSES[i]; return null; }
+  var PENDING_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></g></svg>';
 
   /* Floco (entrada), estrela (prato principal), bola de Natal (sobremesa) */
   var ICONS = {
@@ -333,8 +328,8 @@ p{margin:0}
   var ROTS = [-1.3, 0.9, -0.6, 1.4, -1.0, 0.5, -1.6, 1.2, -0.4];
   var SEEN_KEY = 'jantar-mundo-vistos';
   var DEFAULT_DATE = '2026-12-07';
-  var RULE = 'Cada casal sorteia o seu país e leva uma entrada, um prato principal e uma sobremesa desse país. Nenhum país se repete.';
-  var NOTE_TITLE = 'Tragam porções pequenas';
+  var RULE = 'Cada casal sorteia um prato (entrada, prato principal ou sobremesa) e um país. Nenhum prato nem país se repete.';
+  var NOTE_TITLE = 'Quantidades';
 
   /* ---------- Utilitários ---------- */
   function esc(s){
@@ -404,7 +399,7 @@ p{margin:0}
     (rows[2] || []).forEach(function(p){ if (p && typeof p.id === 'string') paises[p.id] = p; });
     state.paises = paises;
     var sorteios = {};
-    (rows[3] || []).forEach(function(s){ if (s && paises[s.pais_id]) sorteios[s.casal_id] = { pais_id:s.pais_id, em:s.sorteado_em || '' }; });
+    (rows[3] || []).forEach(function(s){ if (s && paises[s.pais_id] && courseOf(s.prato)) sorteios[s.casal_id] = { pais_id:s.pais_id, prato:s.prato, em:s.sorteado_em || '' }; });
     state.sorteios = sorteios;
     state.loaded = true;
     state.error = null;
@@ -415,7 +410,7 @@ p{margin:0}
       api('jantar?select=data,hora,local&id=eq.1'),
       api('casais?select=id,nome,ordem&order=ordem.asc'),
       api('paises?select=id,nome,de,codigo,ativo'),
-      api('sorteios?select=casal_id,pais_id,sorteado_em')
+      api('sorteios?select=casal_id,pais_id,prato,sorteado_em')
     ]);
     applyData(rows);
   }
@@ -424,7 +419,7 @@ p{margin:0}
     var s = state.sorteios[cid];
     if (!s) return null;
     var p = state.paises[s.pais_id];
-    return { id:p.id, nome:p.nome, de:p.de, codigo:p.codigo, key:p.id + '@' + s.em };
+    return { id:p.id, nome:p.nome, de:p.de, codigo:p.codigo, prato:s.prato, key:s.prato + ':' + p.id + '@' + s.em };
   }
   function drawnCount(){ return state.casais.filter(function(c){ return state.sorteios[c.id]; }).length; }
   function coupleCount(){ return state.casais.length || 3; }
@@ -437,7 +432,7 @@ p{margin:0}
     return s;
   }
   function noteText(n){
-    return 'Vão estar ' + (n * COURSES.length) + ' pratos na mesa para ' + (n * 2) + ' pessoas. Basta uma quantidade pequena de cada, o suficiente para todos provarem.';
+    return 'Vão estar ' + n + ' pratos na mesa para ' + (n * 2) + ' pessoas: cada prato deve chegar para todos.';
   }
 
   function sealHTML(){
@@ -485,13 +480,16 @@ p{margin:0}
     '</svg>';
   }
 
-  function stampHTML(d, course, rot){
-    var ideas = d && IDEAS[d.id] ? IDEAS[d.id][course.id] : null;
-    var ideasText = d ? (ideas ? 'Ideias: ' + ideas.join(', ') : 'Sem ideias guardadas para este país: surpreendam-nos.') : 'As ideias aparecem depois do sorteio.';
-    return '<div class="stamp ink-' + course.id + '" role="group" style="--rot:' + rot + 'deg" data-final="' + esc(d ? d.nome : '?') + '" data-code="' + esc(d ? d.codigo : '···') + '"' +
-      ' aria-label="' + esc(course.label + (d ? ' ' + d.de : ', país por sortear')) + '">' +
+  function stampHTML(d, rot){
+    var course = d ? courseOf(d.prato) : null;
+    var ideas = d && IDEAS[d.id] ? IDEAS[d.id][d.prato] : null;
+    var ideasText = d ? (ideas ? 'Ideias: ' + ideas.join(', ') : 'Sem ideias guardadas para este país: surpreendam-nos.') : 'O prato e as ideias aparecem depois do sorteio.';
+    var ink = course ? course.id : 'pendente';
+    return '<div class="stamp ink-' + ink + '" role="group" style="--rot:' + rot + 'deg"' +
+      ' data-final="' + esc(d ? d.nome : '?') + '" data-code="' + esc(d ? d.codigo : '···') + '" data-course="' + esc(course ? course.id : '') + '"' +
+      ' aria-label="' + esc(course ? course.label + ' ' + d.de : 'Prato e país por sortear') + '">' +
       '<div class="stamp-face">' +
-        '<div class="stamp-top"><span class="stamp-course">' + ICONS[course.id] + esc(course.label) + '</span><span class="stamp-code" aria-hidden="true">' + esc(d ? d.codigo : '···') + '</span></div>' +
+        '<div class="stamp-top"><span class="stamp-course">' + (course ? ICONS[course.id] + esc(course.label) : PENDING_ICON + 'Prato por sortear') + '</span><span class="stamp-code" aria-hidden="true">' + esc(d ? d.codigo : '···') + '</span></div>' +
         '<div class="stamp-cuisine">' + esc(d ? d.nome : '?') + '</div>' +
         '<p class="stamp-ideas">' + esc(ideasText) + '</p>' +
       '</div>' +
@@ -499,14 +497,14 @@ p{margin:0}
   }
 
   function sheetHTML(c, i){
-    var d = drawOf(c.id), r = i * COURSES.length, id = esc(c.id);
+    var d = drawOf(c.id), id = esc(c.id);
     var action = '';
     if (!d && confirmFor !== c.id) {
-      action = '<div class="actions"><button type="button" class="btn btn-primary" data-action="ask" data-id="' + id + '"' + (busy ? ' disabled' : '') + ' aria-label="Sortear o país de ' + esc(c.nome) + '">Sortear país</button></div>';
+      action = '<div class="actions"><button type="button" class="btn btn-primary" data-action="ask" data-id="' + id + '"' + (busy ? ' disabled' : '') + ' aria-label="Sortear o prato e o país de ' + esc(c.nome) + '">Sortear prato e país</button></div>';
     }
     var confirm = (!d && confirmFor === c.id)
       ? '<div class="confirm" role="group" aria-labelledby="conf-' + id + '">' +
-          '<p class="confirm-text" id="conf-' + id + '">Vão sortear o país de <strong>' + esc(c.nome) + '</strong>. O resultado fica guardado e não dá para repetir.</p>' +
+          '<p class="confirm-text" id="conf-' + id + '">Vão sortear o prato e o país de <strong>' + esc(c.nome) + '</strong>. O resultado fica guardado e não dá para repetir.</p>' +
           '<div class="actions"><button type="button" class="btn btn-primary" data-action="draw" data-id="' + id + '"' + (busy ? ' disabled' : '') + '>Sim, sortear</button>' +
           '<button type="button" class="btn btn-quiet" data-action="cancel">Cancelar</button></div>' +
         '</div>'
@@ -514,13 +512,13 @@ p{margin:0}
     var note = notes[c.id];
     return '<article class="sheet' + (d ? '' : ' is-pending') + '" id="folha-' + id + '" data-key="' + esc(d ? d.key : '') + '" aria-labelledby="folha-t-' + id + '">' +
       '<div class="sheet-head">' +
-        '<div class="sheet-title"><h3 class="sheet-name" id="folha-t-' + id + '">' + esc(c.nome) + '</h3><p class="sheet-sub">' + esc(d ? 'trazem a ementa ' + d.de : 'ainda não sortearam') + '</p></div>' +
+        '<div class="sheet-title"><h3 class="sheet-name" id="folha-t-' + id + '">' + esc(c.nome) + '</h3><p class="sheet-sub">' + esc(d ? 'trazem ' + courseOf(d.prato).art + ' ' + d.de : 'ainda não sortearam') + '</p></div>' +
         action +
       '</div>' +
       confirm +
       '<p class="status' + (note && note.error ? ' is-error' : '') + '" id="estado-' + id + '" role="status" aria-live="polite">' + esc(note ? note.text : '') + '</p>' +
       '<div class="sheet-stamps">' +
-        COURSES.map(function(course, j){ return stampHTML(d, course, ROTS[(r + j) % ROTS.length]); }).join('') +
+        stampHTML(d, ROTS[i % ROTS.length]) +
         (d ? postmarkSVG(i) : '') +
       '</div>' +
     '</article>';
@@ -535,7 +533,7 @@ p{margin:0}
         '<div class="actions"><button type="button" class="btn" data-action="retry">Tentar outra vez</button></div></div>';
     } else {
       var n = state.casais.length, k = drawnCount();
-      meta = k === 0 ? 'Ainda nenhum casal sorteou. Carreguem em «Sortear país» no nome do vosso casal: cada casal só sorteia uma vez.'
+      meta = k === 0 ? 'Ainda nenhum casal sorteou. Carreguem em «Sortear prato e país» no nome do vosso casal: cada casal só sorteia uma vez.'
         : (k === n ? 'Todos os casais já sortearam. Bom apetite!' : 'Já sortearam ' + k + ' de ' + n + ' casais. Cada casal só sorteia uma vez.');
       actions = '<div class="actions">' +
         (k ? '<button type="button" class="btn" data-action="replay" id="btn-replay">Rever o sorteio</button>' : '') +
@@ -556,7 +554,7 @@ p{margin:0}
 
   function footHTML(){
     return '<footer class="foot"><div class="airmail" aria-hidden="true"></div><p class="signoff">Boas festas</p>' +
-      '<p class="foot-note">O país é escolhido ao acaso no servidor, entre os que ainda estão livres. Depois de sorteado, fica guardado para todos.</p></footer>';
+      '<p class="foot-note">O prato e o país de cada casal são sorteados no servidor e ficam guardados para todos.</p></footer>';
   }
 
   function render(){
@@ -582,22 +580,30 @@ p{margin:0}
   }
 
   /* ---------- Revelação: cada folha roda pelos países, assenta e é carimbada ---------- */
+  function setCourse(stamp, id){
+    var c = courseOf(id);
+    stamp.classList.remove('ink-entrada', 'ink-principal', 'ink-sobremesa', 'ink-pendente');
+    stamp.classList.add('ink-' + (c ? c.id : 'pendente'));
+    stamp.querySelector('.stamp-course').innerHTML = c ? ICONS[c.id] + esc(c.label) : PENDING_ICON + 'Prato por sortear';
+  }
   function spinSheet(sheet, pool){
     var stamps = Array.prototype.slice.call(sheet.querySelectorAll('.stamp'));
     stamps.forEach(function(s){ s.classList.remove('is-waiting'); s.classList.add('is-spinning'); });
-    var end = Date.now() + 750;
+    var end = Date.now() + 900;
     return new Promise(function(resolve){
       var t = setInterval(function(){
         stamps.forEach(function(s){
           var p = pool[rnd(pool.length)];
           s.querySelector('.stamp-cuisine').textContent = p.nome;
           s.querySelector('.stamp-code').textContent = p.codigo;
+          setCourse(s, COURSES[rnd(COURSES.length)].id);
         });
         if (Date.now() >= end) {
           clearInterval(t);
           stamps.forEach(function(s){
             s.querySelector('.stamp-cuisine').textContent = s.dataset.final;
             s.querySelector('.stamp-code').textContent = s.dataset.code;
+            setCourse(s, s.dataset.course);
             s.classList.remove('is-spinning');
             void s.offsetWidth;
             s.classList.add('is-landed');
@@ -626,6 +632,7 @@ p{margin:0}
         s.classList.add('is-waiting');
         s.querySelector('.stamp-cuisine').textContent = '?';
         s.querySelector('.stamp-code').textContent = '···';
+        setCourse(s, null);
       });
     });
     var target = scrollId ? document.getElementById('folha-' + scrollId) : null;
@@ -702,6 +709,7 @@ p{margin:0}
       var msg = e && e.message || '';
       if (/ja_sorteado/.test(msg)) notes[cid] = { text:'Este casal já tinha sorteado. O país está na folha.', keep:true };
       else if (/sem_paises/.test(msg)) notes[cid] = { text:'Já não há países livres. Fala com quem organiza o jantar.', error:true, keep:true };
+      else if (/sem_pratos/.test(msg)) notes[cid] = { text:'Já não há pratos livres. Fala com quem organiza o jantar.', error:true, keep:true };
       else if (/casal_inexistente/.test(msg)) notes[cid] = { text:'Este casal já não está na lista. Recarrega a página.', error:true, keep:true };
       else if (e && e.kind === 'network') notes[cid] = { text:'Não foi possível ligar ao servidor. Verifica a internet e tenta outra vez.', error:true, keep:true };
       else notes[cid] = { text:'Não foi possível sortear agora. Tenta outra vez dentro de momentos.', error:true, keep:true };
@@ -716,15 +724,12 @@ p{margin:0}
     var lines = ['Jantar à Volta do Mundo, edição de Natal', eventLine(), ''];
     state.casais.forEach(function(c){
       var d = drawOf(c.id);
-      if (!d) { lines.push(c.nome + ': ainda por sortear', ''); return; }
-      lines.push(c.nome + ', ementa ' + d.de);
-      COURSES.forEach(function(course){
-        var ideas = IDEAS[d.id] ? IDEAS[d.id][course.id] : null;
-        lines.push('- ' + course.label + (ideas ? ' (ideias: ' + ideas.join(', ') + ')' : ''));
-      });
-      lines.push('');
+      if (!d) { lines.push('- ' + c.nome + ': ainda por sortear'); return; }
+      var ideas = IDEAS[d.id] ? IDEAS[d.id][d.prato] : null;
+      lines.push('- ' + c.nome + ': ' + courseOf(d.prato).label.toLowerCase() + ' ' + d.de + (ideas ? ' (ideias: ' + ideas.join(', ') + ')' : ''));
     });
-    lines.push('Nota: ' + NOTE_TITLE.toLowerCase() + '. ' + noteText(coupleCount()), '', 'Sorteiem e vejam aqui: ' + pageUrl());
+    var nota = noteText(coupleCount());
+    lines.push('', 'Nota: ' + nota.charAt(0).toLowerCase() + nota.slice(1), '', 'Sorteiem e vejam aqui: ' + pageUrl());
     return lines.join('\n');
   }
   function copyText(text){
